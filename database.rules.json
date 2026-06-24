@@ -1,0 +1,92 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      ".indexOn": ["username"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "onlineStatus": { ".write": "auth != null" },
+        "lastSeen": { ".write": "auth != null" }
+      }
+    },
+    "usernames": {
+      ".read": "auth != null",
+      "$username": {
+        ".write": "auth != null && (!data.exists() || data.child('userId').val() === auth.uid)",
+        ".validate": "newData.child('userId').val() === auth.uid"
+      }
+    },
+    "secrets": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$sessionId": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "user_chats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$chatId": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "chats": {
+      ".read": "auth != null",
+      "$chatId": {
+        ".write": "auth != null && (newData.child('participants').hasChild(auth.uid) || data.child('participants').hasChild(auth.uid))",
+        "typing": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "pinned": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "messages": {
+      "$chatId": {
+        ".read": "auth != null && root.child('chats').child($chatId).child('participants').hasChild(auth.uid)",
+        "$messageId": {
+          ".write": "auth != null && root.child('chats').child($chatId).child('participants').hasChild(auth.uid) && (newData.child('senderId').val() === auth.uid || data.child('senderId').val() === auth.uid)"
+        }
+      }
+    },
+    "statuses": {
+      ".read": "auth != null",
+      "$statusId": {
+        ".write": "auth != null && (newData.child('userId').val() === auth.uid || data.child('userId').val() === auth.uid)",
+        ".read": "auth != null && (data.child('userId').val() === auth.uid || data.child('keys').hasChild(auth.uid))"
+      }
+    },
+    "activity_logs": {
+      ".read": "auth != null",
+      "$logId": {
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['userId', 'activityType', 'timestamp'])"
+      }
+    },
+    "calls": {
+      "$chatId": {
+        ".read": "auth != null && root.child('chats').child($chatId).child('participants').hasChild(auth.uid)",
+        ".write": "auth != null && root.child('chats').child($chatId).child('participants').hasChild(auth.uid)"
+      }
+    },
+    "user_calls": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
